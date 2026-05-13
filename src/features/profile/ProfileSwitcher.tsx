@@ -46,20 +46,27 @@ export default function ProfileSwitcher(): React.ReactElement | null {
       <button
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-accent/30 transition-all text-sm"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label="პროფილის არჩევა"
       >
         {activeProfile && (
           <>
-            <span className="text-base">{getCategoryIcon(activeProfile.profile_type_slug)}</span>
+            <span className="text-base" aria-hidden="true">{getCategoryIcon(activeProfile.profile_type_slug)}</span>
             <span className="hidden sm:inline text-text-primary font-medium max-w-[120px] truncate">
               {activeProfile.name}
             </span>
           </>
         )}
-        <ChevronDown className={`h-3 w-3 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3 w-3 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-white/10 bg-bg-card/95 backdrop-blur-xl shadow-2xl z-50 overflow-hidden">
+        <div 
+          className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-white/10 bg-bg-card/95 backdrop-blur-xl shadow-2xl z-50 overflow-hidden"
+          role="listbox"
+          aria-label="პროფილების სია"
+        >
           <div className="border-b border-white/5 px-4 py-2.5">
             <p className="text-[10px] font-semibold uppercase tracking-widest text-text-muted">პროფილები</p>
           </div>
@@ -69,18 +76,20 @@ export default function ProfileSwitcher(): React.ReactElement | null {
               <button
                 key={p.id}
                 onClick={() => handleSwitch(p.id)}
+                role="option"
+                aria-selected={p.id === activeProfile?.id}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                   p.id === activeProfile?.id
                     ? 'bg-accent/10 text-accent'
                     : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
                 }`}
               >
-                <span className="text-lg">{getCategoryIcon(p.profile_type_slug)}</span>
+                <span className="text-lg" aria-hidden="true">{getCategoryIcon(p.profile_type_slug)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{p.name}</p>
                   <p className="text-[10px] text-text-muted">{getCropDisplayName(p)}</p>
                 </div>
-                {p.id === activeProfile?.id && <Check className="h-4 w-4 text-accent flex-shrink-0" />}
+                {p.id === activeProfile?.id && <Check className="h-4 w-4 text-accent flex-shrink-0" aria-hidden="true" />}
               </button>
             ))}
           </div>
@@ -90,7 +99,7 @@ export default function ProfileSwitcher(): React.ReactElement | null {
               onClick={() => { setOpen(false); navigate('/profile-setup') }}
               className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-secondary hover:bg-white/5 hover:text-accent transition-colors"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               პროფილის დამატება
             </button>
           </div>

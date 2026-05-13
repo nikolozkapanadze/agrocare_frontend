@@ -5,13 +5,13 @@ import { notifications as notifApi, type Notification } from '@/shared/lib/api'
 const severityIcon = (severity: string): React.ReactElement => {
   switch (severity) {
     case 'critical':
-      return <AlertCircle className="h-4 w-4 text-[#d32f2f]" />
+      return <AlertCircle className="h-4 w-4 text-danger" aria-hidden="true" />
     case 'high':
-      return <AlertTriangle className="h-4 w-4 text-[#f57c00]" />
+      return <AlertTriangle className="h-4 w-4 text-warning" aria-hidden="true" />
     case 'medium':
-      return <AlertTriangle className="h-4 w-4 text-[#fbc02d]" />
+      return <AlertTriangle className="h-4 w-4 text-zone-medium" aria-hidden="true" />
     default:
-      return <Info className="h-4 w-4 text-[#58a6ff]" />
+      return <Info className="h-4 w-4 text-sensor" aria-hidden="true" />
   }
 }
 
@@ -92,24 +92,32 @@ export default function NotificationBell(): React.ReactElement {
         onClick={handleOpen}
         className="relative flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-bg-border hover:text-text-primary"
         aria-label="შეტყობინებები"
+        aria-expanded={open}
+        aria-haspopup="true"
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-5 w-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#d32f2f] text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white" aria-label={`${unreadCount} წაუკითხავი შეტყობინება`}>
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-11 z-50 w-80 rounded-lg border border-bg-border bg-bg-card shadow-2xl">
+        <div 
+          className="absolute right-0 top-11 z-50 w-80 rounded-lg border border-bg-border bg-bg-card shadow-2xl"
+          role="dialog"
+          aria-modal="true"
+          aria-label="შეტყობინებები"
+        >
           <div className="flex items-center justify-between border-b border-bg-border px-4 py-3">
-            <h3 className="text-sm font-semibold text-text-primary">შეტყობინებები</h3>
+            <h3 className="text-sm font-semibold text-text-primary" id="notification-title">შეტყობინებები</h3>
             <button
               onClick={() => setOpen(false)}
               className="text-text-muted hover:text-text-primary"
+              aria-label="დახურვა"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -127,28 +135,29 @@ export default function NotificationBell(): React.ReactElement {
               </div>
             ) : (
               notifList.map((notif) => (
-                <div
+                <article
                   key={notif.id}
                   className={`flex gap-3 border-b border-bg-border px-4 py-3 transition-colors hover:bg-bg-primary ${
                     !notif.is_read ? 'bg-blue-950/20' : ''
                   }`}
+                  aria-label={`${notif.title} - ${notif.severity}`}
                 >
                   <div className="mt-0.5 shrink-0">{severityIcon(notif.severity)}</div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-text-primary">{notif.title}</p>
                     <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">{notif.body}</p>
-                    <p className="mt-1 text-xs text-text-muted">{formatTime(notif.created_at)}</p>
+                    <time className="mt-1 text-xs text-text-muted block">{formatTime(notif.created_at)}</time>
                   </div>
                   {!notif.is_read && (
                     <button
                       onClick={() => handleMarkRead(notif.id)}
-                      className="mt-0.5 shrink-0 text-text-muted hover:text-[#58a6ff]"
-                      title="წაკითხულად მონიშვნა"
+                      className="mt-0.5 shrink-0 text-text-muted hover:text-sensor"
+                      aria-label="წაკითხულად მონიშვნა"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   )}
-                </div>
+                </article>
               ))
             )}
           </div>

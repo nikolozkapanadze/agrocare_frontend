@@ -142,16 +142,16 @@ function processRows(rows: WeatherParcelRow[]): ProcessedRow[] {
 }
 
 const chartTooltipStyle = {
-  contentStyle: { background: '#161b22', border: '1px solid #21262d', borderRadius: 8 },
-  labelStyle: { color: '#e6edf3' },
-  itemStyle: { color: '#8b949e' },
+  contentStyle: { background: 'var(--agro-card)', border: '1px solid var(--agro-border)', borderRadius: 8 },
+  labelStyle: { color: '#f1f5f9' },
+  itemStyle: { color: '#94a3b8' },
 }
-const axisTickStyle = { fill: '#8b949e', fontSize: 11 }
+const axisTickStyle = { fill: '#94a3b8', fontSize: 11 }
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }): React.ReactElement {
   return (
-    <div className="bg-[#161b22] border border-[#21262d] rounded-xl p-4">
-      <div className="text-sm font-semibold text-[#e6edf3] mb-3">{title}</div>
+    <div className="bg-bg-card border border-white/10 rounded-xl p-4">
+      <div className="text-sm font-semibold text-text-primary mb-3">{title}</div>
       {children}
     </div>
   )
@@ -295,18 +295,20 @@ export default function WeatherForecast(): React.ReactElement {
       {/* Header + tab toggle */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#e6edf3]">🌤️ ამინდი</h1>
-          <p className="text-[#8b949e] mt-1">პროგნოზი · ანალიზი · გრაფიკები</p>
+          <h1 className="text-2xl font-bold text-text-primary">ამინდი</h1>
+          <p className="text-text-secondary mt-1">პროგნოზი / ანალიზი / გრაფიკები</p>
         </div>
-        <div className="flex gap-1 bg-[#161b22] border border-[#21262d] rounded-lg p-1">
-          {([['forecast', '📅 პროგნოზი'], ['charts', '📊 გრაფიკები']] as const).map(([v, label]) => (
+        <div className="flex gap-1 bg-bg-card border border-white/10 rounded-lg p-1" role="tablist">
+          {([['forecast', 'პროგნოზი'], ['charts', 'გრაფიკები']] as const).map(([v, label]) => (
             <button
               key={v}
               onClick={() => setView(v)}
+              role="tab"
+              aria-selected={view === v}
               className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 view === v
-                  ? 'bg-[#58a6ff] text-white'
-                  : 'text-[#8b949e] hover:text-[#e6edf3]'
+                  ? 'bg-accent text-base-primary'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               {label}
@@ -323,7 +325,8 @@ export default function WeatherForecast(): React.ReactElement {
             <select
               value={selectedParcel}
               onChange={e => setSelectedParcel(e.target.value)}
-              className="bg-[#161b22] border border-[#21262d] text-[#e6edf3] text-sm rounded-lg px-3 py-2"
+              aria-label="Select parcel"
+              className="bg-bg-card border border-white/10 text-text-primary text-sm rounded-lg px-3 py-2"
             >
               <option value="all">ყველა ნაკვეთი</option>
               {parcels.map(p => (
@@ -334,10 +337,11 @@ export default function WeatherForecast(): React.ReactElement {
               <button
                 key={d}
                 onClick={() => setDays(d)}
+                aria-pressed={days === d}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   days === d
-                    ? 'bg-[#58a6ff] text-white'
-                    : 'bg-[#161b22] border border-[#21262d] text-[#8b949e] hover:text-[#e6edf3]'
+                    ? 'bg-accent text-base-primary'
+                    : 'bg-bg-card border border-white/10 text-text-secondary hover:text-text-primary'
                 }`}
               >
                 {d} დღე
@@ -346,21 +350,21 @@ export default function WeatherForecast(): React.ReactElement {
           </div>
 
           {error && (
-            <div className="bg-red-900/30 border border-red-700 text-red-400 px-4 py-3 rounded-lg">
-              {error} — გაუშვით ამინდის ჩამოტვირთვა პირველ ნაკვეთზე.
+            <div className="bg-danger/20 border border-danger/50 text-danger px-4 py-3 rounded-lg" role="alert">
+              {error} - გაუშვით ამინდის ჩამოტვირთვა პირველ ნაკვეთზე.
             </div>
           )}
 
           {loading && (
             <div className="flex items-center justify-center h-64">
-              <div className="text-[#8b949e]">ამინდის მონაცემები იტვირთება...</div>
+              <div className="text-text-secondary">ამინდის მონაცემები იტვირთება...</div>
             </div>
           )}
 
           {byDate.length === 0 && !loading && (
-            <div className="bg-[#161b22] border border-[#21262d] rounded-xl p-12 text-center">
-              <div className="text-5xl mb-4">🌤️</div>
-              <div className="text-[#8b949e]">პროგნოზი არ არის. გაუშვით ამინდის სინქრონიზაცია.</div>
+            <div className="bg-bg-card border border-white/10 rounded-xl p-12 text-center">
+              <div className="text-5xl mb-4" aria-hidden="true">&#9728;</div>
+              <div className="text-text-secondary">პროგნოზი არ არის. გაუშვით ამინდის სინქრონიზაცია.</div>
             </div>
           )}
 
@@ -369,26 +373,26 @@ export default function WeatherForecast(): React.ReactElement {
               {/* Day cards */}
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 gap-3">
                 {byDate.map(d => (
-                  <div key={d.date} className="bg-[#161b22] border border-[#21262d] rounded-xl p-4 flex flex-col gap-2">
+                  <div key={d.date} className="bg-bg-card border border-white/10 rounded-xl p-4 flex flex-col gap-2">
                     <div className="text-center">
-                      <div className="text-[#58a6ff] font-bold text-sm">{dayLabel(d.date)}</div>
-                      <div className="text-[#8b949e] text-xs">{dateLabel(d.date)}</div>
+                      <div className="text-accent font-bold text-sm">{dayLabel(d.date)}</div>
+                      <div className="text-text-secondary text-xs">{dateLabel(d.date)}</div>
                     </div>
-                    <div className="text-2xl text-center">{cloudIcon(d.cloud_cover_pct, d.solar)}</div>
+                    <div className="text-2xl text-center" aria-label={`Cloud coverage: ${d.cloud_cover_pct ?? 'unknown'}%`}>{cloudIcon(d.cloud_cover_pct, d.solar)}</div>
                     <div className="text-center">
-                      <span className="font-bold text-sm" style={{ color: tempColor(d.t_max) }}>{fmt(d.t_max, 0)}°</span>
-                      <span className="text-[#8b949e] text-xs mx-1">/</span>
-                      <span className="text-xs text-[#8b949e]">{fmt(d.t_min, 0)}°</span>
+                      <span className="font-bold text-sm" style={{ color: tempColor(d.t_max) }}>{fmt(d.t_max, 0)}&#176;</span>
+                      <span className="text-text-secondary text-xs mx-1">/</span>
+                      <span className="text-xs text-text-secondary">{fmt(d.t_min, 0)}&#176;</span>
                     </div>
                     <div className="flex items-center gap-1 justify-center">
-                      <span className="text-[#42a5f5] text-xs">💧</span>
-                      <span className="text-xs text-[#e6edf3]">{fmt(d.precip_mm, 1)} mm</span>
+                      <span className="text-sensor text-xs" aria-hidden="true">&#128167;</span>
+                      <span className="text-xs text-text-primary">{fmt(d.precip_mm, 1)} mm</span>
                     </div>
                     <div className="flex gap-1 justify-center flex-wrap">
-                      {d.heat_stress && <span className="text-xs bg-orange-900/40 text-orange-400 px-1 rounded">🔥</span>}
-                      {d.frost_risk && <span className="text-xs bg-blue-900/40 text-blue-400 px-1 rounded">❄️</span>}
+                      {d.heat_stress && <span className="text-xs bg-warning/20 text-warning px-1 rounded" title="Heat stress">&#128293;</span>}
+                      {d.frost_risk && <span className="text-xs bg-sensor/20 text-sensor px-1 rounded" title="Frost risk">&#10052;</span>}
                       {d.disease_risk != null && d.disease_risk >= 2 && (
-                        <span className="text-xs bg-yellow-900/40 text-yellow-400 px-1 rounded">🦠</span>
+                        <span className="text-xs bg-warning/20 text-warning px-1 rounded" title="Disease risk">&#129440;</span>
                       )}
                     </div>
                   </div>
@@ -397,15 +401,15 @@ export default function WeatherForecast(): React.ReactElement {
 
               {/* Detail panels */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-[#161b22] border border-[#21262d] rounded-xl p-5">
-                  <h3 className="text-[#e6edf3] font-semibold mb-4">🌡️ ტემპერატურა (°C)</h3>
+                <div className="bg-bg-card border border-white/10 rounded-xl p-5">
+                  <h3 className="text-text-primary font-semibold mb-4">&#127777; ტემპერატურა (&#176;C)</h3>
                   <div className="space-y-2">
                     {byDate.map(d => (
                       <div key={d.date} className="flex items-center gap-3">
-                        <div className="w-14 text-xs text-[#8b949e] text-right">{dateLabel(d.date)}</div>
+                        <div className="w-14 text-xs text-text-secondary text-right">{dateLabel(d.date)}</div>
                         <div className="flex-1 relative h-6 flex items-center">
                           <div className="absolute inset-0 flex items-center">
-                            <div className="w-full h-2 bg-[#21262d] rounded-full" />
+                            <div className="w-full h-2 bg-base-elevated rounded-full" />
                           </div>
                           {d.t_min != null && d.t_max != null && (() => {
                             const range = 50
@@ -422,63 +426,63 @@ export default function WeatherForecast(): React.ReactElement {
                           })()}
                         </div>
                         <div className="w-20 text-xs text-right">
-                          <span style={{ color: tempColor(d.t_max) }}>{fmt(d.t_max, 0)}°</span>
-                          <span className="text-[#6e7681]"> / {fmt(d.t_min, 0)}°</span>
+                          <span style={{ color: tempColor(d.t_max) }}>{fmt(d.t_max, 0)}&#176;</span>
+                          <span className="text-text-muted"> / {fmt(d.t_min, 0)}&#176;</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="bg-[#161b22] border border-[#21262d] rounded-xl p-5">
-                  <h3 className="text-[#e6edf3] font-semibold mb-4">💧 ნალექი (mm)</h3>
+                <div className="bg-bg-card border border-white/10 rounded-xl p-5">
+                  <h3 className="text-text-primary font-semibold mb-4">&#128167; ნალექი (mm)</h3>
                   <div className="space-y-2">
                     {(() => {
                       const maxP = byDate.length > 0 ? Math.max(...byDate.map(d => d.precip_mm ?? 0), 1) : 1
                       return byDate.map(d => (
                         <div key={d.date} className="flex items-center gap-3">
-                          <div className="w-14 text-xs text-[#8b949e] text-right">{dateLabel(d.date)}</div>
+                          <div className="w-14 text-xs text-text-secondary text-right">{dateLabel(d.date)}</div>
                           <div className="flex-1 h-6 flex items-center">
-                            <div className="w-full h-4 bg-[#21262d] rounded-full overflow-hidden">
+                            <div className="w-full h-4 bg-base-elevated rounded-full overflow-hidden">
                               <div className="h-full rounded-full transition-all" style={{ width: `${((d.precip_mm ?? 0) / maxP) * 100}%`, backgroundColor: precipColor(d.precip_mm) }} />
                             </div>
                           </div>
-                          <div className="w-14 text-xs text-[#42a5f5] text-right">{fmt(d.precip_mm, 1)} mm</div>
+                          <div className="w-14 text-xs text-sensor text-right">{fmt(d.precip_mm, 1)} mm</div>
                         </div>
                       ))
                     })()}
                   </div>
                 </div>
 
-                <div className="bg-[#161b22] border border-[#21262d] rounded-xl p-5">
-                  <h3 className="text-[#e6edf3] font-semibold mb-4">☀️ მზის რადიაცია (MJ/m²)</h3>
+                <div className="bg-bg-card border border-white/10 rounded-xl p-5">
+                  <h3 className="text-text-primary font-semibold mb-4">&#9728; მზის რადიაცია (MJ/m&#178;)</h3>
                   <div className="space-y-2">
                     {byDate.map(d => (
                       <div key={d.date} className="flex items-center gap-3">
-                        <div className="w-14 text-xs text-[#8b949e] text-right">{dateLabel(d.date)}</div>
+                        <div className="w-14 text-xs text-text-secondary text-right">{dateLabel(d.date)}</div>
                         <div className="flex-1 h-6 flex items-center">
-                          <div className="w-full h-4 bg-[#21262d] rounded-full overflow-hidden">
+                          <div className="w-full h-4 bg-base-elevated rounded-full overflow-hidden">
                             <div className="h-full rounded-full transition-all" style={{ width: `${solarBar(d.solar)}%`, background: 'linear-gradient(90deg, #f57c00, #ffd54f)' }} />
                           </div>
                         </div>
-                        <div className="w-14 text-xs text-[#ffd54f] text-right">{fmt(d.solar, 1)}</div>
+                        <div className="w-14 text-xs text-warning text-right">{fmt(d.solar, 1)}</div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="bg-[#161b22] border border-[#21262d] rounded-xl p-5">
-                  <h3 className="text-[#e6edf3] font-semibold mb-4">☁️ ღრუბლიანობა (%)</h3>
+                <div className="bg-bg-card border border-white/10 rounded-xl p-5">
+                  <h3 className="text-text-primary font-semibold mb-4">&#9729; ღრუბლიანობა (%)</h3>
                   <div className="space-y-2">
                     {byDate.map(d => (
                       <div key={d.date} className="flex items-center gap-3">
-                        <div className="w-14 text-xs text-[#8b949e] text-right">{dateLabel(d.date)}</div>
+                        <div className="w-14 text-xs text-text-secondary text-right">{dateLabel(d.date)}</div>
                         <div className="flex-1 h-6 flex items-center">
-                          <div className="w-full h-4 bg-[#21262d] rounded-full overflow-hidden">
-                            <div className="h-full rounded-full transition-all bg-[#546e7a]" style={{ width: `${d.cloud_cover_pct ?? estimateCloudPct(d.solar)}%` }} />
+                          <div className="w-full h-4 bg-base-elevated rounded-full overflow-hidden">
+                            <div className="h-full rounded-full transition-all bg-text-secondary" style={{ width: `${d.cloud_cover_pct ?? estimateCloudPct(d.solar)}%` }} />
                           </div>
                         </div>
-                        <div className="w-14 text-xs text-[#8b949e] text-right">
+                        <div className="w-14 text-xs text-text-secondary text-right">
                           {cloudIcon(d.cloud_cover_pct, d.solar)} {fmt(d.cloud_cover_pct ?? estimateCloudPct(d.solar), 0)}%
                         </div>
                       </div>
@@ -490,16 +494,16 @@ export default function WeatherForecast(): React.ReactElement {
               {/* Summary stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'სულ ნალექი', value: fmt(byDate.reduce((s, d) => s + (d.precip_mm ?? 0), 0), 1), unit: 'mm', color: '#42a5f5', icon: '💧' },
-                  { label: 'საშუალო ტ°', value: fmt(byDate.reduce((s, d) => s + (d.t_avg ?? 0), 0) / (byDate.length || 1), 1), unit: '°C', color: '#f57c00', icon: '🌡️' },
-                  { label: 'სულ GDD', value: fmt(byDate.reduce((s, d) => s + (d.gdd ?? 0), 0), 0), unit: 'GDD', color: '#388e3c', icon: '🌱' },
-                  { label: 'საშუალო ღრ.', value: fmt(byDate.reduce((s, d) => s + (d.cloud_cover_pct ?? estimateCloudPct(d.solar)), 0) / (byDate.length || 1), 0), unit: '%', color: '#8b949e', icon: '☁️' },
+                  { label: 'სულ ნალექი', value: fmt(byDate.reduce((s, d) => s + (d.precip_mm ?? 0), 0), 1), unit: 'mm', color: '#0ea5e9', icon: '&#128167;' },
+                  { label: 'საშუალო ტ&#176;', value: fmt(byDate.reduce((s, d) => s + (d.t_avg ?? 0), 0) / (byDate.length || 1), 1), unit: '&#176;C', color: '#f57c00', icon: '&#127777;' },
+                  { label: 'სულ GDD', value: fmt(byDate.reduce((s, d) => s + (d.gdd ?? 0), 0), 0), unit: 'GDD', color: '#22c55e', icon: '&#127793;' },
+                  { label: 'საშუალო ღრ.', value: fmt(byDate.reduce((s, d) => s + (d.cloud_cover_pct ?? estimateCloudPct(d.solar)), 0) / (byDate.length || 1), 0), unit: '%', color: '#94a3b8', icon: '&#9729;' },
                 ].map(c => (
-                  <div key={c.label} className="bg-[#161b22] border border-[#21262d] rounded-xl p-4 text-center">
-                    <div className="text-2xl mb-1">{c.icon}</div>
-                    <div className="text-[#8b949e] text-xs mb-1">{c.label}</div>
+                  <div key={c.label} className="bg-bg-card border border-white/10 rounded-xl p-4 text-center">
+                    <div className="text-2xl mb-1" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.icon }} />
+                    <div className="text-text-secondary text-xs mb-1">{c.label}</div>
                     <div className="font-bold text-xl" style={{ color: c.color }}>
-                      {c.value} <span className="text-sm font-normal text-[#8b949e]">{c.unit}</span>
+                      {c.value} <span className="text-sm font-normal text-text-secondary" dangerouslySetInnerHTML={{ __html: c.unit }} />
                     </div>
                   </div>
                 ))}
@@ -507,16 +511,16 @@ export default function WeatherForecast(): React.ReactElement {
 
               {/* Per-parcel comparison table */}
               {selectedParcel === 'all' && parcels.length > 1 && (
-                <div className="bg-[#161b22] border border-[#21262d] rounded-xl overflow-hidden">
-                  <div className="px-5 py-4 border-b border-[#21262d]">
-                    <h3 className="text-[#e6edf3] font-semibold">ნაკვეთების შედარება ({days} დღე)</h3>
+                <div className="bg-bg-card border border-white/10 rounded-xl overflow-hidden">
+                  <div className="px-5 py-4 border-b border-white/10">
+                    <h3 className="text-text-primary font-semibold">ნაკვეთების შედარება ({days} დღე)</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-[#21262d]">
-                          {['ნაკვეთი', 'ნალექი (mm)', 'ტ° საშ.', 'ღრუბ.', 'GDD', 'მავნებლები'].map(h => (
-                            <th key={h} className="px-4 py-3 text-left text-[#8b949e] font-medium">{h}</th>
+                        <tr className="border-b border-white/10">
+                          {['ნაკვეთი', 'ნალექი (mm)', 'ტ&#176; საშ.', 'ღრუბ.', 'GDD', 'მავნებლები'].map(h => (
+                            <th key={h} className="px-4 py-3 text-left text-text-secondary font-medium" dangerouslySetInnerHTML={{ __html: h }} />
                           ))}
                         </tr>
                       </thead>
@@ -529,18 +533,18 @@ export default function WeatherForecast(): React.ReactElement {
                           const sumGdd = pRows.reduce((s, r) => s + (r.gdd ?? 0), 0)
                           const maxRisk = Math.max(...pRows.map(r => r.disease_risk ?? 0))
                           return (
-                            <tr key={p.id} className="border-b border-[#21262d] hover:bg-[#21262d]/50 transition-colors">
-                              <td className="px-4 py-3 text-[#e6edf3] font-medium">{p.nr}</td>
-                              <td className="px-4 py-3 text-[#42a5f5]">{fmt(sumPrecip, 1)}</td>
-                              <td className="px-4 py-3" style={{ color: tempColor(avgT) }}>{fmt(avgT, 1)}°</td>
-                              <td className="px-4 py-3 text-[#8b949e]">
+                            <tr key={p.id} className="border-b border-white/10 hover:bg-white/5 transition-colors">
+                              <td className="px-4 py-3 text-text-primary font-medium">{p.nr}</td>
+                              <td className="px-4 py-3 text-sensor">{fmt(sumPrecip, 1)}</td>
+                              <td className="px-4 py-3" style={{ color: tempColor(avgT) }}>{fmt(avgT, 1)}&#176;</td>
+                              <td className="px-4 py-3 text-text-secondary">
                                 {cloudIcon(avgCloud, pRows.length ? pRows.reduce((s, r) => s + (r.solar ?? 0), 0) / pRows.length : null)} {fmt(avgCloud, 0)}%
                               </td>
-                              <td className="px-4 py-3 text-[#388e3c]">{fmt(sumGdd, 0)}</td>
+                              <td className="px-4 py-3 text-success">{fmt(sumGdd, 0)}</td>
                               <td className="px-4 py-3">
                                 {maxRisk >= 2
-                                  ? <span className="text-yellow-400 text-xs bg-yellow-900/30 px-2 py-0.5 rounded">🦠 {maxRisk}/3</span>
-                                  : <span className="text-[#388e3c] text-xs">✓ დაბალი</span>
+                                  ? <span className="text-warning text-xs bg-warning/20 px-2 py-0.5 rounded">&#129440; {maxRisk}/3</span>
+                                  : <span className="text-success text-xs">&#10003; დაბალი</span>
                                 }
                               </td>
                             </tr>
@@ -556,20 +560,21 @@ export default function WeatherForecast(): React.ReactElement {
         </>
       )}
 
-      {/* ── CHARTS VIEW ── */}
+      {/* -- CHARTS VIEW -- */}
       {view === 'charts' && (
         <>
           {/* Controls */}
           <div className="flex flex-wrap gap-3 items-end">
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-[#8b949e]">ნაკვეთი</label>
+              <label htmlFor="chart-parcel-select" className="text-xs text-text-secondary">ნაკვეთი</label>
               {parcelsLoading ? (
-                <div className="h-9 w-48 rounded-lg bg-[#161b22] border border-[#21262d] animate-pulse" />
+                <div className="h-9 w-48 rounded-lg bg-bg-card border border-white/10 animate-pulse" />
               ) : (
                 <select
+                  id="chart-parcel-select"
                   value={chartParcelId}
                   onChange={e => setChartParcelId(e.target.value)}
-                  className="bg-[#161b22] border border-[#21262d] text-[#e6edf3] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#58a6ff]"
+                  className="bg-bg-card border border-white/10 text-text-primary rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
                 >
                   {parcelList.length === 0 && <option value="">ნაკვეთი არ მოიძებნა</option>}
                   {parcelList.map(p => (
@@ -581,16 +586,17 @@ export default function WeatherForecast(): React.ReactElement {
               )}
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-[#8b949e]">პერიოდი</label>
-              <div className="flex gap-1">
+              <span className="text-xs text-text-secondary">პერიოდი</span>
+              <div className="flex gap-1" role="group" aria-label="Select period">
                 {DAYS_OPTIONS.map(d => (
                   <button
                     key={d}
                     onClick={() => setDaysBack(d)}
+                    aria-pressed={daysBack === d}
                     className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${
                       daysBack === d
-                        ? 'bg-[#58a6ff] border-[#58a6ff] text-white font-semibold'
-                        : 'bg-[#161b22] border-[#21262d] text-[#8b949e] hover:text-[#e6edf3] hover:border-[#58a6ff]'
+                        ? 'bg-accent border-accent text-base-primary font-semibold'
+                        : 'bg-bg-card border-white/10 text-text-secondary hover:text-text-primary hover:border-accent'
                     }`}
                   >
                     {d}დ
@@ -599,14 +605,14 @@ export default function WeatherForecast(): React.ReactElement {
               </div>
             </div>
             {selectedChartParcel && (
-              <div className="flex items-center gap-2 px-3 py-2 bg-[#161b22] border border-[#21262d] rounded-lg">
-                <span className="text-xs text-[#8b949e]">კულტურა:</span>
-                <span className="text-xs text-[#e6edf3] font-medium">{selectedChartParcel.crop_type || '—'}</span>
+              <div className="flex items-center gap-2 px-3 py-2 bg-bg-card border border-white/10 rounded-lg">
+                <span className="text-xs text-text-secondary">კულტურა:</span>
+                <span className="text-xs text-text-primary font-medium">{selectedChartParcel.crop_type || '-'}</span>
                 {selectedChartParcel.latest_zone && (
                   <>
-                    <span className="text-xs text-[#6e7681]">|</span>
-                    <span className="text-xs text-[#8b949e]">ზონა:</span>
-                    <span className="text-xs text-[#e6edf3] font-medium capitalize">{selectedChartParcel.latest_zone}</span>
+                    <span className="text-xs text-text-muted">|</span>
+                    <span className="text-xs text-text-secondary">ზონა:</span>
+                    <span className="text-xs text-text-primary font-medium capitalize">{selectedChartParcel.latest_zone}</span>
                   </>
                 )}
               </div>
@@ -615,35 +621,35 @@ export default function WeatherForecast(): React.ReactElement {
 
           {wxLoading && (
             <div className="flex items-center justify-center py-16">
-              <div className="flex flex-col items-center gap-3 text-[#8b949e]">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#21262d] border-t-[#58a6ff]" />
+              <div className="flex flex-col items-center gap-3 text-text-secondary">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-accent" />
                 <span className="text-sm">მონაცემები იტვირთება...</span>
               </div>
             </div>
           )}
 
           {wxError && !wxLoading && (
-            <div className="rounded-xl border border-red-800/50 bg-red-900/20 p-4 text-sm text-red-400">
+            <div className="rounded-xl border border-danger/50 bg-danger/20 p-4 text-sm text-danger" role="alert">
               შეცდომა: {wxError}
             </div>
           )}
 
           {!chartParcelId && !parcelsLoading && (
-            <div className="flex items-center justify-center py-16 text-[#6e7681] text-sm">
+            <div className="flex items-center justify-center py-16 text-text-muted text-sm">
               აირჩიეთ ნაკვეთი ამინდის ჩარტების სანახავად
             </div>
           )}
 
           {!wxLoading && !wxError && chartParcelId && wxData.length === 0 && (
-            <div className="flex items-center justify-center py-16 text-[#6e7681] text-sm">
+            <div className="flex items-center justify-center py-16 text-text-muted text-sm">
               ამინდის მონაცემები ვერ მოიძებნა არჩეული ნაკვეთისთვის
             </div>
           )}
 
           {!wxLoading && !wxError && wxData.length > 0 && (
             <div className="space-y-3">
-              {/* Chart 1 — Temperature */}
-              <ChartCard title="🌡️ ტემპერატურა (°C)">
+              {/* Chart 1 - Temperature */}
+              <ChartCard title="&#127777; ტემპერატურა (&#176;C)">
                 <ResponsiveContainer width="100%" height={280}>
                   <ComposedChart data={wxData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#21262d" />
@@ -663,8 +669,8 @@ export default function WeatherForecast(): React.ReactElement {
                 </ResponsiveContainer>
               </ChartCard>
 
-              {/* Chart 2 — Precipitation vs ETo */}
-              <ChartCard title="💧 ნალექი vs ETo (mm)">
+              {/* Chart 2 - Precipitation vs ETo */}
+              <ChartCard title="&#128167; ნალექი vs ETo (mm)">
                 <ResponsiveContainer width="100%" height={220}>
                   <ComposedChart data={wxData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#21262d" />
@@ -681,8 +687,8 @@ export default function WeatherForecast(): React.ReactElement {
                 </ResponsiveContainer>
               </ChartCard>
 
-              {/* Chart 3 — GDD + Disease Risk */}
-              <ChartCard title="🌱 GDD + დაავადების რისკი">
+              {/* Chart 3 - GDD + Disease Risk */}
+              <ChartCard title="&#127793; GDD + დაავადების რისკი">
                 <ResponsiveContainer width="100%" height={220}>
                   <ComposedChart data={wxData} margin={{ top: 8, right: 40, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#21262d" />
@@ -703,16 +709,16 @@ export default function WeatherForecast(): React.ReactElement {
                 </ResponsiveContainer>
               </ChartCard>
 
-              {/* Chart 4 — NDVI / NDRE trend */}
+              {/* Chart 4 - NDVI / NDRE trend */}
               {satLoading && (
-                <div className="flex items-center justify-center py-8 text-[#8b949e] text-sm">
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#21262d] border-t-[#58a6ff] mr-2" />
+                <div className="flex items-center justify-center py-8 text-text-secondary text-sm">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/10 border-t-accent mr-2" />
                   სატელიტური მონაცემები იტვირთება...
                 </div>
               )}
               {!satLoading && satHistory.length > 0 && (
-                <ChartCard title="🛰 NDVI / NDRE ტრენდი (სატელიტი)">
-                  <div className="flex gap-4 mb-2 text-xs text-[#8b949e]">
+                <ChartCard title="&#128752; NDVI / NDRE ტრენდი (სატელიტი)">
+                  <div className="flex gap-4 mb-2 text-xs text-text-secondary">
                     {satHistory.map(r => (
                       <span key={r.obs_date} className="flex items-center gap-1">
                         <span
@@ -743,19 +749,19 @@ export default function WeatherForecast(): React.ReactElement {
                       <Legend wrapperStyle={{ color: '#8b949e', fontSize: 12 }} />
                     </ComposedChart>
                   </ResponsiveContainer>
-                  <div className="mt-2 flex flex-wrap gap-3 text-xs text-[#6e7681]">
+                  <div className="mt-2 flex flex-wrap gap-3 text-xs text-text-muted">
                     {satHistory.map(r => (
                       <span key={r.obs_date}>
-                        {r.obs_date}: NDVI=<b className="text-[#8b949e]">{r.ndvi?.toFixed(3) ?? '—'}</b>
-                        {r.cloud_pct != null && <span className="ml-1 text-[#6e7681]">☁{r.cloud_pct.toFixed(0)}%</span>}
+                        {r.obs_date}: NDVI=<b className="text-text-secondary">{r.ndvi?.toFixed(3) ?? '-'}</b>
+                        {r.cloud_pct != null && <span className="ml-1 text-text-muted">&#9729;{r.cloud_pct.toFixed(0)}%</span>}
                       </span>
                     ))}
                   </div>
                 </ChartCard>
               )}
               {!satLoading && satHistory.length === 0 && (
-                <div className="rounded-xl border border-[#21262d] bg-[#161b22] p-4 text-sm text-[#6e7681] text-center">
-                  🛰 სატელიტური ისტორია არ მოიძებნა — გაუშვით სატელიტის სინქრონიზაცია
+                <div className="rounded-xl border border-white/10 bg-bg-card p-4 text-sm text-text-muted text-center">
+                  &#128752; სატელიტური ისტორია არ მოიძებნა - გაუშვით სატელიტის სინქრონიზაცია
                 </div>
               )}
             </div>
